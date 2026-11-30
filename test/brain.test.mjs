@@ -1,0 +1,28 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { firstJson, parseDecision } from "../lib/brain.mjs";
+
+test("firstJson finds the first balanced object, braces inside strings included", () => {
+  assert.deepEqual(firstJson('Sure! {"a": "x } y", "b": {"c": 1}} and {"d": 2}'), { a: "x } y", b: { c: 1 } });
+  assert.deepEqual(firstJson('{"q": "say \\"hi\\" {"}'), { q: 'say "hi" {' });
+  assert.equal(firstJson("no json here"), null);
+  assert.deepEqual(firstJson("{broken {\"ok\": true}"), { ok: true });
+});
+
+test("parseDecision clamps every field", () => {
+  const d = parseDecision('```json\n{"thought": "nice", "score": 14, "tags": ["Techno", "TORONTO", "a", "b"], "like": "yes", "repost": true, "flag": ""}\n```');
+  assert.equal(d.score, 10);
+  assert.deepEqual(d.tags, ["techno", "toronto", "a"]);
+  assert.equal(d.like, false); // only literal true counts
+  assert.equal(d.repost, true);
+  assert.equal(d.flag, null);
+  assert.equal(d.audio, "unknown");
+  assert.equal(parseDecision('{"score": -3}').score, 0);
+  assert.equal(parseDecision('{"score": "lots"}').score, 0);
+  assert.deepEqual(parseDecision('{"score": 6.66}').tags, ["untagged"]);
+  assert.equal(parseDecision('{"thought": "' + "x".repeat(500) + '"}').thought.length, 200);
+});
+
+test("parseDecision throws when there is no JSON", () => {
+  assert.throws(() => parseDecision("I can't judge this"), /no JSON/);
+});

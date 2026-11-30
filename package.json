@@ -1,0 +1,19 @@
+{
+  "name": "reelbot",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "init": "node bot.mjs init",
+    "login": "node bot.mjs login",
+    "probe": "node bot.mjs probe",
+    "session": "node bot.mjs session",
+    "reflect": "node bot.mjs reflect",
+    "publish": "node bot.mjs publish",
+    "start": "node bot.mjs start",
+    "test": "node --test test/"
+  },
+  "dependencies": {
+    "playwright-core": "^1.65.1"
+  }
+}
