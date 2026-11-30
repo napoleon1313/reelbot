@@ -39,6 +39,8 @@ if [ ! -x "$BRAVE" ]; then
   echo "Installing Brave   (brew install --cask brave-browser)"
   brew install --cask brave-browser || fail "Brave did not install."
 fi
+BV=$("$BRAVE" --version 2>/dev/null | grep -oE '[0-9]+' | head -1)
+[ "${BV:-0}" -ge 157 ] || echo "WARNING: Brave is version ${BV:-unknown}. Versions 128 and 134 recorded no sound; 157 works. Update it: Brave menu, About Brave."
 export PATH="$HOME/.local/bin:$PATH" # where the claude installer puts it
 grep -q '.local/bin' ~/.zprofile 2>/dev/null || echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zprofile
 if ! command -v claude >/dev/null; then

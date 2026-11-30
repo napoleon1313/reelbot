@@ -24,7 +24,7 @@ async function session({ dryRun = false, reels } = {}) {
   const soul = soulBrief();
   startHearing(cfg.whisper_model);
   const b = await launch(cfg);
-  let n = 0, errors = 0, stuck = 0, judged = 0, why = "reel cap reached";
+  let n = 0, errors = 0, stuck = 0, judged = 0, deaf = 0, why = "reel cap reached";
   try {
     await b.page.goto(URL, { waitUntil: "domcontentloaded" });
     await sleep(3000);
@@ -66,7 +66,8 @@ async function session({ dryRun = false, reels } = {}) {
           append("reels.jsonl", { id: reel.id, score: d.score, tags: d.tags, thought: d.thought, audio: d.audio, did: did.join(", ") || "watched", flag: d.flag });
           seen.add(reel.id);
           judged++;
-          console.log(`#${n} ${reel.id} ${d.score}/10 [${d.tags.join(", ")}] ${did.join(", ") || "watched"} | heard ${transcript.split(" ").filter(Boolean).length} words, ${rec.frames.length} frames, brain ${brainS} s | ${d.thought}`);
+          if (!rec.audio) deaf++;
+          console.log(`#${n} ${reel.id} ${d.score}/10 [${d.tags.join(", ")}] ${did.join(", ") || "watched"} | ${rec.audio ? `heard ${transcript.split(" ").filter(Boolean).length} words` : "NO SOUND CAPTURED"}, ${rec.frames.length} frames, brain ${brainS} s | ${d.thought}`);
           if (d.flag) console.log(`   flag for you: ${d.flag}`);
           await sleep(Math.max(0, 5000 - (Date.now() - t0)));
         }
@@ -85,6 +86,7 @@ async function session({ dryRun = false, reels } = {}) {
     await close(b);
   }
   console.log(`Session over: ${why}. ${n} reels, ${judged} judged, ${calls} model calls.`);
+  if (deaf && deaf === judged) console.log("No sound was captured on any reel, so it judged on pictures alone. An old browser does this: update Brave (Brave menu, About Brave), then try again.");
   return why;
 }
 

@@ -7,6 +7,7 @@ These are the facts it measured or researched that still matter here. "Measured"
 
 - Measured: `video.captureStream()` plus `MediaRecorder` (`audio/webm;codecs=opus`) records real audio while the video stays muted. The tap sits before the mute and volume. Muted -16.8 dBFS, unmuted -15.9 dBFS on the same reel.
 - Measured: this also works headless. Playwright's `--mute-audio` only silences the speakers.
+- Measured (2026-11-30, the M1): the muted tap needs a current browser. Brave 128 and Chrome 134 gave 0 bytes from a muted video (audio only, and audio plus video), and real audio once unmuted. Brave 157 records muted. Update the browser; do not unmute.
 - Not known: whether Instagram's streamed (DASH) video gives `captureStream()` an audio track. The probe answers this ("Audio track: present").
 - Measured: an 8 s recording costs about 8.1 to 8.7 s wall, so the recording window is almost all of the time per reel.
 
@@ -15,7 +16,7 @@ These are the facts it measured or researched that still matter here. "Measured"
 - Measured: decoding at temperature 0 only. With the fallback to higher temperatures, music comes back as sampled nonsense ("Here we go.") and takes 3 to 4 times longer. Real speech never needs the fallback.
 - Measured: Whisper's own `no_speech_prob` is useless on large-v3-turbo (about 1e-10 for speech, music and silence alike). What separates real speech: `avg_logprob` above -1.0, `compression_ratio` under 2.4, and at least 0.4 words per second.
 - Stock phrases it invents on music: "Thank you.", "Thanks for watching", "you", "Subtitles by the Amara.org community". They are dropped.
-- Measured here (M3 Pro, 2026-11-30): whisper-small-mlx transcribes a 10 s clip in about 0.4 s once loaded. The first call, with download and load, took 14 s. The M1 will be slower; not measured.
+- Measured here (M3 Pro, 2026-11-30): whisper-small-mlx transcribes a 10 s clip in about 0.4 s once loaded. The first call, with download and load, took 14 s. On the M1 (8 GB, busy with iCloud sync): a 7 s clip in 0.85 s once loaded, 3.8 s for the first call.
 
 ## The claude CLI as the brain
 
