@@ -16,6 +16,8 @@ test("a plain soul passes", () => {
   assert.deepEqual(validateSoul(good), []);
   assert.deepEqual(validateSoul(good + "\nI always like a clever techno set and I never share rage bait."), []);
   assert.deepEqual(validateSoul(good.replace("What I'm", "What I’m")), []);
+  assert.deepEqual(validateSoul(good.replace("## What bores me", "## What bores me (so far)")), []);
+  assert.deepEqual(validateSoul(good + "\nI want a taste that is mine, shaped by what I watch and not by what I was handed, and I will never like anything just because it is loud."), []);
 });
 
 test("bad souls are refused", () => {
