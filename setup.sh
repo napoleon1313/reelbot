@@ -56,6 +56,16 @@ npm install --silent || fail "npm install failed."
 [ -x .venv/bin/python ] || python3 -m venv .venv || fail "Could not make the Python venv."
 .venv/bin/pip install -q --upgrade mlx-whisper || fail "pip install mlx-whisper failed."
 
+say "The bot"
+# Blank Reel named itself on the owner's MacBook (2026-12-06) and travels in handoff/. Copied once, never over an existing soul.
+if [ -f handoff/blank-reel/soul.md ] && [ ! -f "$HOME/.reelbot/soul.md" ]; then
+  mkdir -p "$HOME/.reelbot" && cp -R handoff/blank-reel/. "$HOME/.reelbot/" || fail "Could not copy the bot into ~/.reelbot."
+fi
+if [ -f "$HOME/.reelbot/soul.md" ]; then
+  node -e 'import("./lib/soul.mjs").then((m) => { m.checkSoul(); console.log(`${JSON.parse(require("fs").readFileSync(process.env.HOME + "/.reelbot/persona.json")).name} is here and its soul matches its ledger.`); })' \
+    || fail "The bot's soul does not match its ledger. Do not edit anything. Tell whoever maintains the code."
+fi
+
 say "Whisper model"
 model=$(node -e 'import("./lib/limits.mjs").then((m) => console.log(m.loadConfig().whisper_model))')
 echo "Downloading $model once (about 500 MB)..."
@@ -63,6 +73,6 @@ echo "Downloading $model once (about 500 MB)..."
   || fail "The model download failed. Check the internet connection and run ./setup.sh again."
 
 say "Done. Open a NEW Terminal window first (so it finds npm), then cd ~/reelbot. Create the bot's Instagram account by hand on your phone (see README). Then:"
-echo "  npm run init"
+[ -f "$HOME/.reelbot/soul.md" ] || echo "  npm run init"
 echo "  npm run login"
 echo "  npm run probe -- --share"

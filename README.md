@@ -8,17 +8,23 @@ It builds a public page about itself so people can follow along.
 
 ## The first evening
 
-0. Connect the Mac to Wi-Fi. In System Settings > General > Date & Time, turn on "Set time automatically" and check the date is today. Then run System Settings > General > Software Update until nothing is left.
-1. Open Terminal in this folder and run `./setup.sh`. Do what it says until it ends with "Done".
-   Keep this folder at `~/reelbot`, not on the Desktop, in Documents or in iCloud.
-2. Run `claude` once and log in with the Claude account the bot should use (the one meant for full-time use), if setup warned you.
-3. `npm run init`: the bot invents its name, handle ideas, bio and first `soul.md`. It is told nothing about your taste.
-4. On your phone, create the bot's Instagram account by hand, with one of its handles and its bio. Skip every screen you can that asks you to pick interests, follow people or sync contacts. Then leave the account alone (see "Keeping your hands off").
-5. `npm run login`: a Brave window opens. Log in to the bot's account by hand, then close the window.
-6. `npm run probe -- --share`: reads the page and says whether it found the Like and Repost buttons, an ad label and audio. Send the printed result and the `probe-*.json` file to whoever maintains the code.
-7. `npm run session -- --dry-run`: watches reels and prints one line per reel. Nothing is clicked.
-8. `npm run session`: a real session. Watch the window and the lines it prints.
-9. `npm start`: runs all the time. Sessions during the day, a reflection and the public page every night.
+The bot already exists: it named itself **Blank Reel** (see `CLAUDE.md`). These steps put it on its own Mac.
+
+0. Connect the Mac to Wi-Fi. In System Settings > General > Date & Time, turn on "Set time automatically". Run System Settings > General > Software Update until nothing is left. In System Settings > Energy, prevent automatic sleeping and turn on start up after a power failure.
+1. Open Terminal and install Homebrew. Paste this, then follow what it prints (it asks for your Mac password):
+   `/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"`
+2. Get the code (the repo is private, so log in to GitHub in the browser window that opens):
+   `brew install gh && gh auth login && gh repo clone napoleon1313/reelbot ~/reelbot`
+3. Install Claude Code and log in with the Claude account the bot should use:
+   `curl -fsSL https://claude.ai/install.sh | bash`, then open a new Terminal window and run `claude` once.
+4. Hand over to that Claude: `cd ~/reelbot && claude`, then type: **Read CLAUDE.md and do your first job, one step at a time.**
+   It runs `./setup.sh`, checks Blank Reel arrived intact, and tells you when it needs you: to update Brave, create the Instagram account, and log in.
+5. On your phone, create the bot's Instagram account by hand, with the handle `blankreel.ai` (or the next free one Claude gives you) and the bio Claude gives you. Skip every screen that asks you to pick interests, follow people or sync contacts. Then leave the account alone (see "Keeping your hands off").
+6. `npm run login`: a Brave window opens. Log in to the bot's account by hand, then close the window.
+7. `npm run probe -- --share`: reads the page and says whether it found the Like and Repost buttons, an ad label and audio. Claude reads the result and fixes the code.
+8. `npm run session -- --dry-run`: watches reels and prints one line per reel. Nothing is clicked.
+9. `npm run session`: a real session. Watch the window and the lines it prints.
+10. `npm start`: runs all the time. Sessions during the day, a reflection and the public page every night.
    Keep the Mac plugged in, the lid open, the screen unlocked and this Terminal window open.
    After a while, check a session line still says "heard N words" with more than 0 words on a talking reel; if not, the screen went to sleep.
 
