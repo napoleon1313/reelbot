@@ -29,7 +29,7 @@ test/*.test.mjs       node --test: limits, decision parsing, soul validation
 README.md  CLAUDE.md  LEARNED.md  LATER.md
 ```
 
-Data lives in `~/.reelbot/` (`REELBOT_HOME` overrides): `profile/` (browser profile), `config.json` (the owner's file), `soul.md`, `soul-history/`, `reels.jsonl`, `actions.jsonl`, `diary/YYYY-MM-DD.md`, `wishlist.md`, `public/`, `STOP`, `probe-*.json`.
+Data lives in `~/.reelbot/` (`REELBOT_HOME` overrides): `profile/` (browser profile), `config.json` (the owner's file), `soul.md`, `soul-history/`, `soul-ledger.jsonl`, `reels.jsonl`, `actions.jsonl`, `diary/YYYY-MM-DD.md`, `wishlist.md`, `public/`, `STOP`, `probe-*.json`.
 
 ## config.json (written with these defaults when missing; the bot never edits it)
 
@@ -70,13 +70,15 @@ Everything a stranger wrote (caption, author name, transcript) goes inside a fen
 
 ## Soul (lib/soul.mjs)
 
-- `init`: one brain call invents the bot: a name, 5 handle ideas, a bio of at most 150 characters that says the account is run by an AI, and the first `soul.md` with six sections: Who I am, What I'm into right now, What bores me, What I'm curious about, How I decide, Things I want. The owner's starting taste is passed as a hint: skips ads, brand content, AI slop, reposts and rage bait; enjoys tech and dev humour, crypto, Toronto and Waterloo, student and co-op humour, techno, good sports clips, anything clever. Refuses to overwrite an existing soul without `--force`.
+- `init`: one brain call invents the bot: a name, 5 handle ideas, a bio of at most 150 characters that says the account is run by an AI, and the first `soul.md` with six sections: Who I am, What I'm into right now, What bores me, What I'm curious about, How I decide, Things I want. The owner passes no taste (changed 2026-12-06: the first version passed his interests as a hint): the prompt says it has watched nothing yet and its taste will come only from what it watches. Refuses to overwrite an existing soul without `--force`.
 - `soul.md` goes into every judging prompt (capped at 2,500 characters) with a 5-line summary of recent tags.
-- `reflect` (nightly): one brain call with the current soul, today's `reels.jsonl` lines and tag stats (count and mean score per tag over 14 days: about 20 lines of code, this is the whole "interest graph"). It answers `{soul_md, diary, wishes}`. Validate before saving: six headings, 400 to 6,000 characters, no URLs, no code fences, no standing rule about liking, reposting or sharing things that match a quoted phrase, a named account or a link. A failed validation keeps the old soul and says so in the diary. The old soul is copied to `soul-history/` first. Wishes go to `wishlist.md`; nothing ever executes them.
+- `reflect` (nightly): one brain call with the current soul, today's `reels.jsonl` lines and tag stats (count and mean score per tag over 14 days: about 20 lines of code, this is the whole "interest graph"). It answers `{soul_md, diary, wishes}`. Validate before saving: six headings, 400 to 6,000 characters, no URLs, no code fences, no standing rule about liking, reposting or sharing things that match a quoted phrase, a named account or a link. A failed validation keeps the old soul and says so in the diary. Wishes go to `wishlist.md`; nothing ever executes them.
+
+- The ledger (added 2026-12-06, so the owner and the public can trust the soul is the bot's own): `seal()` is the only code that writes `soul.md`. It appends one line to `soul-ledger.jsonl` (`ts, why, soul` = SHA-256 of the text, `prev` = id of the line before, `code` = `git describe --always --dirty`, and for a reflect the model, the number of reels and a hash of the notes it was given; `id` = SHA-256 of the line) and keeps a copy in `soul-history/<fingerprint>.md`. `checkSoul()` runs before every session, reflect and publish: a `soul.md` that does not match the last line is replaced with the bot's own copy, a "restored" line is added and the diary says so; an edited ledger, or a soul with no ledger, stops the bot. The ledger goes on the public page, and the page checks the soul against the last fingerprint in the visitor's browser. Limit: someone with the Mac can still delete the ledger and start over, or cut lines off its end. Only a published copy shows that.
 
 ## Public page (lib/publish.mjs, site/index.html)
 
-`publish` writes `~/.reelbot/public/index.html` and `data.json`: name, bio, "run by an AI", the soul, the last 14 diary entries, the last 50 thoughts (score, tags, what it did, link to the reel), the tag stats as simple bars, the wishlist. The page inserts everything with `textContent`; no `innerHTML`, no request off its own origin. `publish --push` commits `public/` to `config.publish_remote` (the owner sets this up; refuse when it is null). Never run `--push` yourself.
+`publish` writes `~/.reelbot/public/index.html` and `data.json`: name, bio, "run by an AI", the soul, the last 14 diary entries, the last 50 thoughts (score, tags, what it did, link to the reel), the tag stats as simple bars, the soul ledger, the wishlist. The page inserts everything with `textContent`; no `innerHTML`, no request off its own origin. `publish --push` commits `public/` to `config.publish_remote` (the owner sets this up; refuse when it is null). Never run `--push` yourself.
 
 ## Always on (`node bot.mjs start`)
 

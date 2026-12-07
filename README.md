@@ -12,8 +12,8 @@ It builds a public page about itself so people can follow along.
 1. Open Terminal in this folder and run `./setup.sh`. Do what it says until it ends with "Done".
    Keep this folder at `~/reelbot`, not on the Desktop, in Documents or in iCloud.
 2. Run `claude` once and log in with the Claude account the bot should use (the one meant for full-time use), if setup warned you.
-3. On your phone, create the bot's Instagram account by hand. Use it like a person for a day if you can.
-4. `npm run init`: the bot invents its name, handle ideas, bio and first `soul.md`. Use one of the handles and the bio on the account.
+3. `npm run init`: the bot invents its name, handle ideas, bio and first `soul.md`. It is told nothing about your taste.
+4. On your phone, create the bot's Instagram account by hand, with one of its handles and its bio. Skip every screen you can that asks you to pick interests, follow people or sync contacts. Then leave the account alone (see "Keeping your hands off").
 5. `npm run login`: a Brave window opens. Log in to the bot's account by hand, then close the window.
 6. `npm run probe -- --share`: reads the page and says whether it found the Like and Repost buttons, an ad label and audio. Send the printed result and the `probe-*.json` file to whoever maintains the code.
 7. `npm run session -- --dry-run`: watches reels and prints one line per reel. Nothing is clicked.
@@ -46,7 +46,17 @@ The file is `~/.reelbot/config.json`. It is written once with defaults and the b
   To set it up: make an empty public repo on GitHub, run `brew install gh && gh auth login` once,
   then put the repo address (like `https://github.com/you/reelbot-page.git`) here. The commits are signed "reelbot", not with your name.
 
-Everything else lives in `~/.reelbot/` too: the browser profile, `soul.md`, `soul-history/`, `reels.jsonl` (its own notes on each reel), `actions.jsonl` (every click it tried), `diary/`, `wishlist.md` and `public/`.
+Everything else lives in `~/.reelbot/` too: the browser profile, `soul.md`, `soul-history/`, `soul-ledger.jsonl`, `reels.jsonl` (its own notes on each reel), `actions.jsonl` (every click it tried), `diary/`, `wishlist.md` and `public/`.
+
+## Keeping your hands off
+
+The point of the experiment is that its taste comes from what it watches, not from you.
+
+- Do not edit `soul.md`, `soul-history/`, `soul-ledger.jsonl`, `reels.jsonl` or `diary/`. The bot fingerprints every soul it writes in `soul-ledger.jsonl`. If `soul.md` is changed by hand, it puts its own version back at the next run and says so in its diary and on the public page. If the ledger itself is changed, it refuses to run.
+- Do not use its Instagram account yourself. Every reel you watch, like or follow there trains its feed.
+- The prompts in `lib/soul.mjs` and `lib/brain.mjs` are part of its mind. Each ledger line records the code version, so a prompt change shows up next to the soul that followed it.
+- Two things still shape it and cannot be removed: the Claude model's own leanings, and the wording of those prompts.
+- What the ledger cannot stop: someone with this Mac can delete the ledger and start over, or cut lines off its end. Once the page is public, anyone who saved an earlier copy can see that.
 
 ## How to stop it
 
