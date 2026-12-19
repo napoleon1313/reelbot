@@ -17,12 +17,12 @@ const num = (name, d) => (rest.includes(name) ? Number(rest[rest.indexOf(name) +
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let stopping = false;
 
-async function session({ dryRun = false, reels } = {}) {
+async function session({ dryRun = false, reels, minutes } = {}) {
   const cfg = loadConfig();
-  const cap = reels || cfg.reels_per_session;
+  const cap = reels || (minutes ? 1000 : cfg.reels_per_session), until = minutes ? Date.now() + minutes * 60000 : Infinity;
   const seen = new Set(readLines("reels.jsonl").map((r) => r.reel_id));
   const soul = soulBrief(); // checks every log and the soul first
-  append("actions.jsonl", { type: "session-start", code: codeVersion(), dry_run: dryRun, config: cfg }); // the exact code and limits it ran under
+  append("actions.jsonl", { type: "session-start", code: codeVersion(), dry_run: dryRun, config: cfg, ...(minutes ? { minutes } : {}) }); // the exact code and limits it ran under
   startHearing(cfg.whisper_model);
   const b = await launch(cfg);
   let n = 0, errors = 0, stuck = 0, judged = 0, deaf = 0, why = "reel cap reached";
@@ -32,6 +32,7 @@ async function session({ dryRun = false, reels } = {}) {
     while (n < cap) {
       if (stopping) { why = "Ctrl-C"; break; }
       if (existsSync(file("STOP"))) { why = "STOP file found"; break; }
+      if (Date.now() > until) { why = `${minutes} minutes up`; break; }
       const blocked = await b.run("blocked");
       if (blocked) { why = `Instagram showed ${blocked}. Stopping. Open it by hand with npm run login and sort it out yourself.`; break; }
       const t0 = Date.now();
@@ -187,7 +188,7 @@ const commands = {
     console.log(`I am ${p.name}.\nBio: ${p.bio}\nHandle ideas: ${p.handles.join(", ")}\nMy soul is in ${file("soul.md")}`);
   },
   login, probe, start,
-  session: () => session({ dryRun: flag("--dry-run"), reels: num("--reels", 0) }),
+  session: () => session({ dryRun: flag("--dry-run"), reels: num("--reels", 0), minutes: num("--minutes", 0) }),
   reflect: async () => {
     const r = await reflect({ model: cfg.reflect_model });
     console.log(r.saved ? "soul.md rewritten (old one in soul-history/)." : `Kept the old soul.md: ${r.problems.join("; ")}`);
@@ -215,7 +216,7 @@ const commands = {
   },
 };
 if (!commands[cmd]) {
-  console.log("usage: node bot.mjs init [--force] | login | probe [--share] | session [--dry-run] [--reels N] | reflect | publish [--push] | start | ask <question>");
+  console.log("usage: node bot.mjs init [--force] | login | probe [--share] | session [--dry-run] [--reels N] [--minutes N] | reflect | publish [--push] | start | ask <question>");
   process.exit(1);
 }
 try { await commands[cmd](); } catch (e) { console.error(`Error: ${e.message}`); process.exitCode = 1; }
