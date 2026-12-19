@@ -48,7 +48,7 @@ async function session({ dryRun = false, reels, minutes } = {}) {
           console.log(`#${n} ${reel.id} seen before, skipped`);
           await sleep(3000);
         } else {
-          const rec = await b.run("record", cfg.watch_seconds * 1000, 3, cfg.watch_max_seconds * 1000); // the whole reel, up to the max
+          const rec = await b.run("record", cfg.watch_seconds * 1000, 6, cfg.watch_max_seconds * 1000); // the whole reel, up to the max
           let transcript = "";
           if (rec.audio) {
             const path = join(tmpdir(), `reelbot-${process.pid}-${reel.id}.webm`);
