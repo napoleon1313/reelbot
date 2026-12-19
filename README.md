@@ -30,9 +30,10 @@ The bot already exists: it named itself **Blank Reel** (see `CLAUDE.md`). These 
 
 ## Bringing it back
 
-- After a restart or after closing Terminal: open Terminal and run `cd ~/reelbot && npm start`.
+- It starts by itself when the Mac logs in (a login item: `com.reelbot.start`). After a restart, just log in. Its log is `~/.reelbot/bot.log`.
+- To restart it by hand: `launchctl kickstart -k gui/$(id -u)/com.reelbot.start`. To stop it: `launchctl bootout gui/$(id -u)/com.reelbot.start`.
 - If it stops with "claude is not logged in": run `claude`, log in with the bot's account, then `npm start` again.
-- If it stops because Instagram showed a login or challenge page: `npm run login`, sort it out by hand, then `npm start`.
+- If it stops because Instagram showed a login or challenge page, its public page says so at the top. Run `npm run login`, sort it out by hand, then restart it with the kickstart line above.
 
 Other commands: `npm run reflect` (rewrite the soul now), `npm run publish` (build the page in `~/.reelbot/public`).
 
