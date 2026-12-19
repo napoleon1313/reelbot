@@ -48,7 +48,7 @@ async function session({ dryRun = false, reels, minutes } = {}) {
           console.log(`#${n} ${reel.id} seen before, skipped`);
           await sleep(3000);
         } else {
-          const rec = await b.run("record", cfg.watch_seconds * 1000, 3);
+          const rec = await b.run("record", cfg.watch_seconds * 1000, 3, cfg.watch_max_seconds * 1000); // the whole reel, up to the max
           let transcript = "";
           if (rec.audio) {
             const path = join(tmpdir(), `reelbot-${process.pid}-${reel.id}.webm`);
@@ -69,11 +69,11 @@ async function session({ dryRun = false, reels, minutes } = {}) {
           if (d.like && d.score >= cfg.like_at) await act("like");
           if (cfg.repost_enabled === true && d.repost && d.score >= cfg.repost_at) await act("repost");
           if (d.save) await act("save"); // the bot asked for saves (asked log, 2026-12-18); the cap is code
-          append("reels.jsonl", { reel_id: reel.id, score: d.score, tags: d.tags, thought: d.thought, audio: d.audio, did: did.join(", ") || "watched", flag: d.flag });
+          append("reels.jsonl", { reel_id: reel.id, watched_s: Math.round(rec.ms / 1000), score: d.score, tags: d.tags, thought: d.thought, audio: d.audio, did: did.join(", ") || "watched", flag: d.flag });
           seen.add(reel.id);
           judged++;
           if (!rec.audio) deaf++;
-          console.log(`#${n} ${reel.id} ${d.score}/10 [${d.tags.join(", ")}] ${did.join(", ") || "watched"} | ${rec.audio ? `heard ${transcript.split(" ").filter(Boolean).length} words` : "NO SOUND CAPTURED"}, ${rec.frames.length} frames, brain ${brainS} s | ${d.thought}`);
+          console.log(`#${n} ${reel.id} ${d.score}/10 [${d.tags.join(", ")}] ${did.join(", ") || "watched"} | watched ${Math.round(rec.ms / 1000)} s, ${rec.audio ? `heard ${transcript.split(" ").filter(Boolean).length} words` : "NO SOUND CAPTURED"}, ${rec.frames.length} frames, brain ${brainS} s | ${d.thought}`);
           if (d.flag) console.log(`   flag for you: ${d.flag}`);
           await sleep(Math.max(0, 5000 - (Date.now() - t0)));
         }

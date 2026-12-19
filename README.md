@@ -44,7 +44,8 @@ The file is `~/.reelbot/config.json`. It is written once with defaults and the b
 - `repost_enabled`: `false` until the probe shows a Repost button.
 - `like_at`, `repost_at`: the lowest score (0 to 10) for a like or a repost.
 - `reels_per_session`, `sessions_per_day`, `awake_from`, `awake_until`: how much it watches and when (hours, 0 to 23).
-- `watch_seconds`: how long it listens to each reel.
+- `watch_max_seconds`: it watches each reel from the start to the end, up to this many seconds (60).
+- `watch_seconds`: how long it listens when a reel does not report its length (10).
 - `decide_model`, `reflect_model`: the Claude models (cheap one for reels, better one for the nightly rewrite).
 - `whisper_model`: the speech model (the small one fits in 8 GB).
 - `browser`: where Brave is.
