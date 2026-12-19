@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { gate, loadConfig, readLines, usedToday } from "../lib/limits.mjs";
+import { writeFileSync, readFileSync } from "node:fs";
+import { append, checkChain, file, gate, loadConfig, readLines, usedToday } from "../lib/limits.mjs";
 
 process.env.REELBOT_HOME = mkdtempSync(join(tmpdir(), "reelbot-test-"));
 after(() => rmSync(process.env.REELBOT_HOME, { recursive: true, force: true }));
@@ -43,4 +44,17 @@ test("attempt is logged before the click and a failed click still spends budget"
 test("a typo in a cap refuses instead of allowing everything", async () => {
   const r = await gate({ kind: "like", reel: { id: "new", ad: false }, cfg: { ...cfg, likes_per_day: "15/day" }, readId: async () => "new", click });
   assert.equal(r.why, "daily cap reached");
+});
+
+test("every log line is chained, and an edit anywhere is caught", () => {
+  append("t.jsonl", { a: 1 }); append("t.jsonl", { a: 2 }); append("t.jsonl", { a: 3 });
+  const l = readLines("t.jsonl");
+  assert.equal(l[0].prev, null); assert.equal(l[2].prev, l[1].id);
+  assert.equal(checkChain("t.jsonl"), l[2].id);
+  const text = readFileSync(file("t.jsonl"), "utf8");
+  writeFileSync(file("t.jsonl"), text.replace('"a":2', '"a":20'));
+  assert.throws(() => checkChain("t.jsonl"), /changed by hand at line 2/);
+  writeFileSync(file("t.jsonl"), text.split("\n").filter((x, i) => i !== 1).join("\n"));
+  assert.throws(() => checkChain("t.jsonl"), /line 2/); // a deleted line
+  assert.equal(checkChain("actions.jsonl") !== undefined, true); // the gate's own log is chained too
 });

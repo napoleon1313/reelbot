@@ -3,7 +3,7 @@ import { spawn } from "node:child_process";
 import { existsSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { append, file, gate, loadConfig, readLines, today } from "./lib/limits.mjs";
+import { append, codeVersion, file, gate, loadConfig, readLines, today } from "./lib/limits.mjs";
 import { calls, decide } from "./lib/brain.mjs";
 import { hear, startHearing, stopHearing } from "./lib/hear.mjs";
 import { clickControl, close, launch, next } from "./lib/browser.mjs";
@@ -20,8 +20,9 @@ let stopping = false;
 async function session({ dryRun = false, reels } = {}) {
   const cfg = loadConfig();
   const cap = reels || cfg.reels_per_session;
-  const seen = new Set(readLines("reels.jsonl").map((r) => r.id));
-  const soul = soulBrief();
+  const seen = new Set(readLines("reels.jsonl").map((r) => r.reel_id));
+  const soul = soulBrief(); // checks every log and the soul first
+  append("actions.jsonl", { type: "session-start", code: codeVersion(), dry_run: dryRun, config: cfg }); // the exact code and limits it ran under
   startHearing(cfg.whisper_model);
   const b = await launch(cfg);
   let n = 0, errors = 0, stuck = 0, judged = 0, deaf = 0, why = "reel cap reached";
@@ -63,7 +64,7 @@ async function session({ dryRun = false, reels } = {}) {
           };
           if (d.like && d.score >= cfg.like_at) await act("like");
           if (cfg.repost_enabled === true && d.repost && d.score >= cfg.repost_at) await act("repost");
-          append("reels.jsonl", { id: reel.id, score: d.score, tags: d.tags, thought: d.thought, audio: d.audio, did: did.join(", ") || "watched", flag: d.flag });
+          append("reels.jsonl", { reel_id: reel.id, score: d.score, tags: d.tags, thought: d.thought, audio: d.audio, did: did.join(", ") || "watched", flag: d.flag });
           seen.add(reel.id);
           judged++;
           if (!rec.audio) deaf++;
@@ -85,6 +86,7 @@ async function session({ dryRun = false, reels } = {}) {
     stopHearing();
     await close(b);
   }
+  append("actions.jsonl", { type: "session-end", why, reels: n, judged });
   console.log(`Session over: ${why}. ${n} reels, ${judged} judged, ${calls} model calls.`);
   if (deaf && deaf === judged) console.log("No sound was captured on any reel, so it judged on pictures alone. An old browser does this: update Brave (Brave menu, About Brave), then try again.");
   return why;
