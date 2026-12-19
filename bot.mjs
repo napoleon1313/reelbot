@@ -194,14 +194,24 @@ const commands = {
     if (r.wishes.length) console.log(`Wishes added to wishlist.md: ${r.wishes.join(" | ")}`);
   },
   publish: runPublish,
-  // the owner asks the bot something. Question and answer go into the chained, published log; nothing reaches the soul.
+  // The owner talks to the bot. Every question and answer goes into the chained, published log; nothing reaches the soul
+  // (the nightly rewrite reads only reels). It sees its last 6 exchanges with the owner, so it can follow a conversation.
   ask: async () => {
+    const one = async (q) => {
+      const past = readLines("actions.jsonl").filter((a) => a.type === "asked").slice(-6).map((a) => `Owner: ${a.question}\nYou: ${String(a.answer).slice(0, 1500)}`).join("\n\n");
+      const a = await text(`This is you, in your own words:\n\n${soulBrief()}\n\n${past ? `Your recent conversation with your owner, oldest first:\n\n${past}\n\n` : ""}Your owner says something to you. Answer as yourself, in plain words. You may say no to anything.\n\n<owner>\n${q}\n</owner>`, cfg.reflect_model);
+      append("actions.jsonl", { type: "asked", by: "owner", question: q, answer: a.slice(0, 6000), model: cfg.reflect_model, code: codeVersion() });
+      return a;
+    };
     const q = (rest.join(" ") || (existsSync(file("question.txt")) ? readFileSync(file("question.txt"), "utf8") : "")).trim();
-    if (!q) throw new Error("usage: node bot.mjs ask <question>  (or put it in ~/.reelbot/question.txt)");
-    const a = await text(`This is you, in your own words:\n\n${soulBrief()}\n\nYour owner asks you something. Answer as yourself. You may say no to anything.\n\n<question>\n${q}\n</question>`, cfg.reflect_model);
-    append("actions.jsonl", { type: "asked", by: "owner", question: q, answer: a.slice(0, 6000), model: cfg.reflect_model, code: codeVersion() });
     rmSync(file("question.txt"), { force: true });
-    console.log(a);
+    if (q) return console.log(await one(q));
+    if (!process.stdin.isTTY) throw new Error("usage: npm run talk  (in Terminal on the bot's Mac), or npm run ask -- \"your question\"");
+    const { createInterface } = await import("node:readline/promises");
+    const rl = createInterface({ input: process.stdin, output: process.stdout });
+    console.log(`You are talking to ${JSON.parse(readFileSync(file("persona.json"), "utf8")).name}. Everything you both say goes into its public log. Empty line to stop.\n`);
+    for (let line; (line = (await rl.question("you> ")).trim()); ) console.log(`\n${(await one(line)).trim()}\n`);
+    rl.close();
   },
 };
 if (!commands[cmd]) {

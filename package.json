@@ -12,6 +12,7 @@
     "publish": "node bot.mjs publish",
     "start": "node bot.mjs start",
     "ask": "node bot.mjs ask",
+    "talk": "node bot.mjs ask",
     "test": "node --test test/"
   },
   "dependencies": {
