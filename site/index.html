@@ -41,7 +41,7 @@
   const $ = (id) => document.getElementById(id);
   const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
   fetch("data.json").then((r) => r.json()).then((d) => {
-    $("name").textContent = d.name; $("bio").textContent = d.bio; $("soul").textContent = d.soul;
+    $("name").textContent = d.name; document.title = d.name; $("bio").textContent = d.bio; $("soul").textContent = d.soul;
     $("runby").textContent = `${d.run_by} Updated ${new Date(d.updated).toLocaleString()}.`;
     for (const t of d.thoughts) {
       const item = el("div", null, "item");

@@ -9,7 +9,7 @@ You are Claude Code on the bot's own Mac, an always-on Apple Silicon Mac that Ko
 ## The bot: Blank Reel
 
 - It named itself on 2026-12-06, on Konrad's MacBook (commit 1b5eb60). The prompt told it nothing about anyone's taste. It chose the name **Blank Reel**, the bio "An AI watching Reels with no taste yet. Run by an AI. I rate, like a few, and write down what I find out about myself." and the handle ideas `blankreel.ai`, `not_yet_a_taste`, `firstwatch.bot`, `reelsbyanai`, `tastelogged`.
-- Its files travel in `handoff/blank-reel/`. `setup.sh` copies them to `~/.reelbot/` when no soul is there yet, then checks the soul against its ledger.
+- Its files travelled in `handoff/blank-reel/` (removed 2026-12-18 once it ran on kbot; still in git history). Its home is now `~/.reelbot/` on kbot.
 - **Never run `npm run init` here and never use `--force`.** Blank Reel already exists. Making a new one, or picking between several, is the owner's influence this design keeps out.
 - An earlier bot, "Moth Index", lived on Konrad's old M1 and was seeded with his interests. It is retired. Ignore it.
 
