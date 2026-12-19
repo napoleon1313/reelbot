@@ -138,11 +138,11 @@ async function probe() {
   }
 }
 
-function runPublish() {
+function runPublish(push = flag("--push")) {
   const cfg = loadConfig();
   const dir = publish();
   console.log(`Public page built in ${dir}`);
-  if (!flag("--push")) return;
+  if (!push) return;
   if (!cfg.publish_remote) throw new Error("publish_remote is null in config.json. Set it up first (see README).");
   // never the owner's git name or email, never a password prompt; any failing step stops the chain
   const git = (...a) => spawn("git", ["-c", "user.name=reelbot", "-c", "user.email=reelbot@users.noreply.github.com", ...a], { cwd: dir, stdio: "inherit", env: { ...process.env, GIT_TERMINAL_PROMPT: "0" } });
@@ -160,12 +160,18 @@ async function start() {
     const ran = readLines("actions.jsonl").filter((a) => a.type === "session" && a.day === today()).length;
     if (h >= cfg.awake_from && h < cfg.awake_until && ran < cfg.sessions_per_day) {
       append("actions.jsonl", { type: "session", day: today() });
-      try { const why = await session(); if (/not logged in|Instagram showed/.test(why)) break; } catch (e) { console.log(`session crashed: ${e.message}`); }
+      try {
+        const why = await session(), stopped = /not logged in|Instagram showed/.test(why);
+        writeFileSync(file("status.json"), JSON.stringify({ state: stopped ? "stopped" : "running", why, since: new Date().toISOString() }) + "\n");
+        if (stopped) { // tell the world now: the loop ends here, so no nightly publish would show it
+          try { await runPublish(!!cfg.publish_remote); } catch (e) { console.log(`publish failed: ${e.message}`); }
+          break;
+        }
+      } catch (e) { console.log(`session crashed: ${e.message}`); }
     } else if ((h >= cfg.awake_until || h < cfg.awake_from) && !readLines("actions.jsonl").some((a) => a.type === "reflect" && a.night === night())) {
       append("actions.jsonl", { type: "reflect", night: night() }); // once a night, even across restarts
-      if (cfg.publish_remote && !flag("--push")) rest.push("--push");
       try { await reflect({ model: cfg.reflect_model }); } catch (e) { console.log(`reflect failed: ${e.message}`); writeDiary("(Tonight's reflection did not run.)"); } // the error text stays off the public page
-      try { await runPublish(); } catch (e) { console.log(`publish failed: ${e.message}`); }
+      try { await runPublish(!!cfg.publish_remote); } catch (e) { console.log(`publish failed: ${e.message}`); }
     }
     if (flag("--once")) break;
     const wait = (2 + Math.random() * 2) * 3600000;
