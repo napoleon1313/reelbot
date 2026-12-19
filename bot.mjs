@@ -4,7 +4,7 @@ import { existsSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { append, codeVersion, file, gate, loadConfig, readLines, today } from "./lib/limits.mjs";
-import { calls, decide, quotes } from "./lib/brain.mjs";
+import { calls, decide, leaks } from "./lib/brain.mjs";
 import { hear, startHearing, stopHearing } from "./lib/hear.mjs";
 import { clickControl, close, launch, next } from "./lib/browser.mjs";
 import { init, reflect, soulBrief, writeDiary } from "./lib/soul.mjs";
@@ -56,7 +56,9 @@ async function session({ dryRun = false, reels } = {}) {
           }
           const tb = Date.now();
           const d = await decide({ reel, transcript, frames: rec.frames, soul, model: cfg.decide_model });
-          if (quotes(d.thought, reel.caption, reel.author, transcript)) d.thought = "(thought withheld: it quoted the reel's own words)"; // strangers' text never reaches the logs
+          // strangers' words never reach the logs: not in the thought, not in the audio note
+          if (leaks(d.thought, reel.caption, reel.author, transcript)) d.thought = "(thought withheld: it quoted the reel's own words)";
+          if (leaks(d.audio, reel.caption, reel.author, transcript)) d.audio = "(withheld: it quoted the reel's own words)";
           const brainS = ((Date.now() - tb) / 1000).toFixed(1);
           const did = [];
           const act = async (kind) => {
