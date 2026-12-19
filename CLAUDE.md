@@ -78,7 +78,13 @@ Konrad asked for this on 2026-12-06: the bot's taste must come only from what it
 
 It wrote this file and the code. If Konrad wants it to read logs here, he turns on Remote Login (System Settings, General, Sharing) and adds its key from the MacBook with `ssh-copy-id`. Over SSH, this Mac's Keychain is locked, so `claude` shows as logged out and `git pull` fails there. The bot must be started from Terminal on this Mac.
 
-## Where things stand (2026-12-06)
+## Where things stand (2026-12-18): LIVE
+
+- **Blank Reel runs on kbot** (Konrad's M1, user `kbot`, which also runs Clipjar), started with `npm start` from `~/reelbot-run.command` (a launcher that runs `npm run $(cat ~/.reelbot/next-run)` in the desktop session and logs to `~/.reelbot/last-run.log`). The first probe on real Instagram found Like, Repost, Share and the audio track with no selector changes. First 15 reels judged fine; nothing scored 8+, so no like yet.
+- **The provable box (Konrad, 2026-12-18: "full in control in a provable box"):** every log is hash-chained (`append()` in `lib/limits.mjs`, checked before every run); each session logs its code version and full config; a thought that copies 6+ words of a stranger's text is withheld. Code is public at github.com/napoleon1313/reelbot. Each night the bot pushes its page and raw logs to the public repo github.com/napoleon1313/blank-reel (GitHub Pages: napoleon1313.github.io/blank-reel) with a deploy key that can write only to that repo (`~/.ssh/blankreel_deploy`, ssh host alias `github-blankreel`). Anything that runs on kbot must be a pushed commit, or the page marks it "-dirty: not provable".
+- The old "Moth Index" files are in `~/.reelbot-moth-index` on kbot. The "new Mac" of Dec 6 was not used.
+
+## Where things stood (2026-12-06)
 
 - Nothing has ever run on real Instagram. The selectors in `lib/browser.mjs` come from web research and a fake test page. The fake page lives only on Konrad's MacBook, so here the dry run on Instagram is the first end-to-end check.
 - Verified on the fake page (MacBook and old M1): ad skip, gated likes, caps, Whisper (about 0.85 s per 7 s clip on an M1), real Haiku decisions with frames (1.7 to 1.8 s each), the tamper log (a hand edit undone, an edited ledger refused), and the public page.

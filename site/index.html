@@ -64,7 +64,9 @@
       $("sealed").textContent = hex === last.soul ? "Checked in your browser just now: the soul above matches my latest fingerprint." : "Warning: the soul above does NOT match my latest fingerprint.";
     });
     if (d.proof) {
-      $("proof").append(el("div", `code version ${d.proof.code}`, "item muted"));
+      const code = el("div", "the code that ran: ", "item muted"), c = el("a", d.proof.code);
+      c.href = `https://github.com/napoleon1313/reelbot/commit/${d.proof.code.replace(/-dirty$/, "")}`; c.rel = "noopener noreferrer";
+      code.append(c, el("span", d.proof.code.endsWith("-dirty") ? " (changed from that commit: not provable)" : " (public)")); $("proof").append(code);
       for (const l of d.proof.logs) {
         const row = el("div", null, "item muted"), a = el("a", l); a.href = l;
         row.append(a, el("span", ` · last line ${(d.proof.heads[l] || "none yet").slice(0, 16)}`)); $("proof").append(row);
