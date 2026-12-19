@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { firstJson, parseDecision } from "../lib/brain.mjs";
+import { firstJson, parseDecision, quotes } from "../lib/brain.mjs";
 
 test("firstJson finds the first balanced object, braces inside strings included", () => {
   assert.deepEqual(firstJson('Sure! {"a": "x } y", "b": {"c": 1}} and {"d": 2}'), { a: "x } y", b: { c: 1 } });
@@ -25,4 +25,11 @@ test("parseDecision clamps every field", () => {
 
 test("parseDecision throws when there is no JSON", () => {
   assert.throws(() => parseDecision("I can't judge this"), /no JSON/);
+});
+
+test("a thought that copies 6 words in a row from the reel is caught", () => {
+  const cap = "Follow @glow.deals for the best skincare tips you will ever see!!";
+  assert.equal(quotes("Skincare ad energy: the best skincare tips you will ever see, apparently.", cap), true);
+  assert.equal(quotes("A skincare pitch dressed up as advice; the caption begs for follows.", cap), false);
+  assert.equal(quotes("A wet owl in a car, sweet and absurd.", "", "late for work again"), false);
 });
