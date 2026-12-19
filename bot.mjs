@@ -1,10 +1,10 @@
 // reelbot: node bot.mjs init | login | probe | session | reflect | publish | start
 import { spawn } from "node:child_process";
-import { existsSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { append, codeVersion, file, gate, loadConfig, readLines, today } from "./lib/limits.mjs";
-import { calls, decide, leaks } from "./lib/brain.mjs";
+import { calls, decide, leaks, text } from "./lib/brain.mjs";
 import { hear, startHearing, stopHearing } from "./lib/hear.mjs";
 import { clickControl, close, launch, next } from "./lib/browser.mjs";
 import { init, reflect, soulBrief, writeDiary } from "./lib/soul.mjs";
@@ -193,9 +193,18 @@ const commands = {
     if (r.wishes.length) console.log(`Wishes added to wishlist.md: ${r.wishes.join(" | ")}`);
   },
   publish: runPublish,
+  // the owner asks the bot something. Question and answer go into the chained, published log; nothing reaches the soul.
+  ask: async () => {
+    const q = (rest.join(" ") || (existsSync(file("question.txt")) ? readFileSync(file("question.txt"), "utf8") : "")).trim();
+    if (!q) throw new Error("usage: node bot.mjs ask <question>  (or put it in ~/.reelbot/question.txt)");
+    const a = await text(`This is you, in your own words:\n\n${soulBrief()}\n\nYour owner asks you something. Answer as yourself. You may say no to anything.\n\n<question>\n${q}\n</question>`, cfg.reflect_model);
+    append("actions.jsonl", { type: "asked", by: "owner", question: q, answer: a.slice(0, 6000), model: cfg.reflect_model, code: codeVersion() });
+    rmSync(file("question.txt"), { force: true });
+    console.log(a);
+  },
 };
 if (!commands[cmd]) {
-  console.log("usage: node bot.mjs init [--force] | login | probe [--share] | session [--dry-run] [--reels N] | reflect | publish [--push] | start");
+  console.log("usage: node bot.mjs init [--force] | login | probe [--share] | session [--dry-run] [--reels N] | reflect | publish [--push] | start | ask <question>");
   process.exit(1);
 }
 try { await commands[cmd](); } catch (e) { console.error(`Error: ${e.message}`); process.exitCode = 1; }
