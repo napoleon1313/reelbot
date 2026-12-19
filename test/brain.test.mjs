@@ -15,6 +15,7 @@ test("parseDecision clamps every field", () => {
   assert.deepEqual(d.tags, ["techno", "toronto", "a"]);
   assert.equal(d.like, false); // only literal true counts
   assert.equal(d.repost, true);
+  assert.equal(d.save, false); // missing means no
   assert.equal(d.flag, null);
   assert.equal(d.audio, "unknown");
   assert.equal(parseDecision('{"score": -3}').score, 0);

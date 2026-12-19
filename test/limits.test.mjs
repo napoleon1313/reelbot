@@ -58,3 +58,9 @@ test("every log line is chained, and an edit anywhere is caught", () => {
   assert.throws(() => checkChain("t.jsonl"), /line 2/); // a deleted line
   assert.equal(checkChain("actions.jsonl") !== undefined, true); // the gate's own log is chained too
 });
+
+test("saves have their own cap", async () => {
+  const c = { ...cfg, saves_per_day: 1 };
+  assert.equal((await gate({ kind: "save", reel: { id: "s1", ad: false }, cfg: c, readId: async () => "s1", click })).done, true);
+  assert.equal((await gate({ kind: "save", reel: { id: "s2", ad: false }, cfg: c, readId: async () => "s2", click })).why, "daily cap reached");
+});

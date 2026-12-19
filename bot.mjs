@@ -63,10 +63,11 @@ async function session({ dryRun = false, reels } = {}) {
           const did = [];
           const act = async (kind) => {
             const r = await gate({ kind, reel, cfg, dryRun, readId: () => b.run("reelId"), click: () => clickControl(b, kind, reel.id) });
-            did.push(r.done ? `${kind}d` : `${kind} refused (${r.why})`);
+            did.push(r.done ? (kind === "repost" ? "reposted" : `${kind}d`) : `${kind} refused (${r.why})`);
           };
           if (d.like && d.score >= cfg.like_at) await act("like");
           if (cfg.repost_enabled === true && d.repost && d.score >= cfg.repost_at) await act("repost");
+          if (d.save) await act("save"); // the bot asked for saves (asked log, 2026-12-18); the cap is code
           append("reels.jsonl", { reel_id: reel.id, score: d.score, tags: d.tags, thought: d.thought, audio: d.audio, did: did.join(", ") || "watched", flag: d.flag });
           seen.add(reel.id);
           judged++;
