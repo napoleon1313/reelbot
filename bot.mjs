@@ -60,16 +60,17 @@ async function session({ dryRun = false, reels, minutes } = {}) {
           // strangers' words never reach the logs: not in the thought, not in the audio note
           if (leaks(d.thought, reel.caption, reel.author, transcript)) d.thought = "(thought withheld: it quoted the reel's own words)";
           if (leaks(d.audio, reel.caption, reel.author, transcript)) d.audio = "(withheld: it quoted the reel's own words)";
+          if (leaks(d.save_why, reel.caption, reel.author, transcript)) d.save_why = "(reason withheld: it quoted the reel's own words)";
           const brainS = ((Date.now() - tb) / 1000).toFixed(1);
           const did = [];
-          const act = async (kind) => {
-            const r = await gate({ kind, reel, cfg, dryRun, readId: () => b.run("reelId"), click: () => clickControl(b, kind, reel.id) });
+          const act = async (kind, reason) => {
+            const r = await gate({ kind, reel, reason, cfg, dryRun, readId: () => b.run("reelId"), click: () => clickControl(b, kind, reel.id) });
             did.push(r.done ? (kind === "repost" ? "reposted" : `${kind}d`) : `${kind} refused (${r.why})`);
           };
           if (d.like && d.score >= cfg.like_at) await act("like");
           if (cfg.repost_enabled === true && d.repost && d.score >= cfg.repost_at) await act("repost");
-          if (d.save) await act("save"); // the bot asked for saves (asked log, 2026-12-18); the cap is code
-          append("reels.jsonl", { reel_id: reel.id, watched_s: Math.round(rec.ms / 1000), score: d.score, tags: d.tags, thought: d.thought, audio: d.audio, did: did.join(", ") || "watched", flag: d.flag });
+          if (d.save) await act("save", d.save_why); // the bot asked for saves (asked log, 2026-12-18); no reason, no save
+          append("reels.jsonl", { reel_id: reel.id, watched_s: Math.round(rec.ms / 1000), score: d.score, tags: d.tags, thought: d.thought, audio: d.audio, did: did.join(", ") || "watched", ...(d.save && d.save_why ? { save_why: d.save_why } : {}), flag: d.flag });
           seen.add(reel.id);
           judged++;
           if (!rec.audio) deaf++;

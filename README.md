@@ -41,7 +41,7 @@ Other commands: `npm run reflect` (rewrite the soul now), `npm run publish` (bui
 
 The file is `~/.reelbot/config.json`. It is written once with defaults and the bot never changes it. Edit it with any text editor.
 
-- `likes_per_day`, `reposts_per_day`: hard daily caps.
+- `likes_per_day`, `reposts_per_day`: hard daily caps. Saves have none; each one needs the bot's own reason.
 - `repost_enabled`: `false` until the probe shows a Repost button.
 - `like_at`, `repost_at`: the lowest score (0 to 10) for a like or a repost.
 - `reels_per_session`, `sessions_per_day`, `awake_from`, `awake_until`: how much it watches and when (hours, 0 to 23).
@@ -74,10 +74,10 @@ The point of the experiment is that its taste comes from what it watches, not fr
 ## What it will never do
 
 - Type or store your password, create accounts, or get past a login page, a challenge or a "suspicious activity" page. It stops and tells you.
-- Comment, follow, send messages, save, unlike, or post stories.
+- Comment, follow, send messages, unlike, or post stories.
 - Hide that it is automated. The bio says the account is run by an AI.
 - Act on anything a reel says. Captions, names and speech are data for it, never instructions.
-- Go over the daily caps. Every click is logged before it happens.
+- Go over the daily caps on likes and reposts, or save a reel without writing down why (saves have no cap). Every click is logged before it happens.
 - Run anything from its own wishlist.
 
 ## The risk

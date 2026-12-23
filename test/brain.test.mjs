@@ -16,6 +16,10 @@ test("parseDecision clamps every field", () => {
   assert.equal(d.like, false); // only literal true counts
   assert.equal(d.repost, true);
   assert.equal(d.save, false); // missing means no
+  assert.equal(d.save_why, null);
+  const s = parseDecision('{"save": true, "save_why": " to look at the hinge again\\n"}');
+  assert.deepEqual([s.save, s.save_why], [true, "to look at the hinge again"]);
+  assert.equal(parseDecision('{"save": true, "save_why": true}').save_why, null); // only words count as a reason
   assert.equal(d.flag, null);
   assert.equal(d.audio, "unknown");
   assert.equal(parseDecision('{"score": -3}').score, 0);

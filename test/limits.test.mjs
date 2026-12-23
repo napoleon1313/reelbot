@@ -59,8 +59,12 @@ test("every log line is chained, and an edit anywhere is caught", () => {
   assert.equal(checkChain("actions.jsonl") !== undefined, true); // the gate's own log is chained too
 });
 
-test("saves have their own cap", async () => {
-  const c = { ...cfg, saves_per_day: 1 };
-  assert.equal((await gate({ kind: "save", reel: { id: "s1", ad: false }, cfg: c, readId: async () => "s1", click })).done, true);
-  assert.equal((await gate({ kind: "save", reel: { id: "s2", ad: false }, cfg: c, readId: async () => "s2", click })).why, "daily cap reached");
+test("saves have no daily cap, but none goes through without a reason", async () => {
+  const save = (id, reason) => gate({ kind: "save", reel: { id, ad: false }, reason, cfg, readId: async () => id, click });
+  for (let i = 0; i < 40; i++) assert.equal((await save(`s${i}`, "I want to see how it moves")).done, true);
+  for (const nothing of [undefined, null, ""]) assert.equal((await save("s99", nothing)).why, "no reason given");
+  assert.equal((await save("s1", "again")).why, "already tried on this reel");
+  const tries = readLines("actions.jsonl").filter((a) => a.type === "attempt" && a.kind === "save");
+  assert.equal(tries.length, 40);
+  assert.ok(tries.every((a) => a.reason === "I want to see how it moves"), "the reason is logged before the click");
 });
