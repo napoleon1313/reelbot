@@ -58,7 +58,7 @@ Stops: reel cap, `STOP` file, Ctrl-C (finish the current reel's bookkeeping), pa
 
 ## The gate (lib/limits.mjs): the only path to a click
 
-In order, first failure refuses and is logged: dry run → the reel is an ad → daily cap reached (for a save: no reason given; saves have no cap) → the reel id on screen right now is not the id that was judged (re-read it immediately before the click; `null` refuses). Then: append an `attempt` line to `actions.jsonl` **before** the click, click, append an `outcome` line. Caps count attempts, so a click that times out still spends budget. There is no unlike, no comment, no follow, no DM, no save, no story.
+In order, first failure refuses and is logged: dry run → the reel is an ad → daily cap reached (for a save: no reason given; saves have no cap) → the reel id on screen right now is not the id that was judged (re-read it immediately before the click; `null` refuses). Then: append an `attempt` line to `actions.jsonl` **before** the click, click, append an `outcome` line. Caps count attempts, so a click that times out still spends budget. There is no unlike, no unsave, no comment, no follow, no DM, no story.
 
 ## Brain (lib/brain.mjs)
 
