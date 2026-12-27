@@ -1,10 +1,10 @@
 import { after, test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { file, readLines } from "../lib/limits.mjs";
-import { SECTIONS, checkSoul, seal, validateSoul } from "../lib/soul.mjs";
+import { file, night, readLines } from "../lib/limits.mjs";
+import { SECTIONS, checkSoul, reflect, seal, validateSoul } from "../lib/soul.mjs";
 
 process.env.REELBOT_HOME = mkdtempSync(join(tmpdir(), "reelbot-soul-test-"));
 after(() => rmSync(process.env.REELBOT_HOME, { recursive: true, force: true }));
@@ -57,4 +57,24 @@ test("a hand edit of soul.md is undone and recorded; a soul with no ledger or an
   assert.match(readFileSync(file("diary", `${new Date().toLocaleDateString("en-CA")}.md`), "utf8"), /by hand/);
   writeFileSync(file("soul-ledger.jsonl"), readFileSync(file("soul-ledger.jsonl"), "utf8").replace('"reels":3', '"reels":300'));
   assert.throws(checkSoul, /changed by hand at line 2/);
+});
+
+test("a reflection that runs after midnight is filed under the day it is about", async (t) => {
+  const keep = { REELBOT_HOME: process.env.REELBOT_HOME, HOME: process.env.HOME };
+  const home = mkdtempSync(join(tmpdir(), "reelbot-night-test-"));
+  t.after(() => { Object.assign(process.env, keep); rmSync(home, { recursive: true, force: true }); });
+  Object.assign(process.env, { REELBOT_HOME: join(home, "data"), HOME: home });
+  mkdirSync(join(home, ".local/bin"), { recursive: true }); // where ask() looks first: a stand-in for the model
+  const answer = JSON.stringify({ soul_md: good, diary: "A quiet day.", wishes: ["a wish"] });
+  writeFileSync(join(home, ".local/bin/claude"), `#!/bin/sh\ncat <<'END'\n${JSON.stringify({ type: "result", result: answer })}\nEND\n`);
+  chmodSync(join(home, ".local/bin/claude"), 0o755);
+
+  t.mock.timers.enable({ apis: ["Date"], now: new Date(2026, 0, 2, 23, 30) });
+  assert.equal(night(), "2026-01-02");
+  t.mock.timers.setTime(new Date(2026, 0, 3, 1, 58).getTime());
+  assert.equal(night(), "2026-01-02");
+  assert.equal((await reflect({ model: "stub" })).saved, true);
+  assert.equal(readFileSync(file("diary", "2026-01-02.md"), "utf8"), "A quiet day.\n\n");
+  assert.equal(existsSync(file("diary", "2026-01-03.md")), false);
+  assert.equal(readFileSync(file("wishlist.md"), "utf8"), "- 2026-01-02: a wish\n");
 });

@@ -3,7 +3,7 @@ import { spawn } from "node:child_process";
 import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { append, codeVersion, file, gate, loadConfig, readLines, today } from "./lib/limits.mjs";
+import { append, codeVersion, file, gate, loadConfig, night, readLines, today } from "./lib/limits.mjs";
 import { calls, decide, leaks, text } from "./lib/brain.mjs";
 import { hear, startHearing, stopHearing } from "./lib/hear.mjs";
 import { clickControl, close, launch, next } from "./lib/browser.mjs";
@@ -155,7 +155,6 @@ function runPublish(push = flag("--push")) {
 async function start() {
   const awake = spawn("caffeinate", ["-di"], { stdio: "ignore" });
   process.on("exit", () => awake.kill());
-  const night = () => new Date(Date.now() - 12 * 3600000).toLocaleDateString("en-CA"); // 1 AM still counts as last night
   while (!stopping) {
     const cfg = loadConfig(), h = new Date().getHours();
     const ran = readLines("actions.jsonl").filter((a) => a.type === "session" && a.day === today()).length;
@@ -170,8 +169,9 @@ async function start() {
         }
       } catch (e) { console.log(`session crashed: ${e.message}`); }
     } else if ((h >= cfg.awake_until || h < cfg.awake_from) && !readLines("actions.jsonl").some((a) => a.type === "reflect" && a.night === night())) {
-      append("actions.jsonl", { type: "reflect", night: night() }); // once a night, even across restarts
-      try { await reflect({ model: cfg.reflect_model }); } catch (e) { console.log(`reflect failed: ${e.message}`); writeDiary("(Tonight's reflection did not run.)"); } // the error text stays off the public page
+      const day = night();
+      append("actions.jsonl", { type: "reflect", night: day }); // once a night, even across restarts
+      try { await reflect({ model: cfg.reflect_model, day }); } catch (e) { console.log(`reflect failed: ${e.message}`); writeDiary("(Tonight's reflection did not run.)", day); } // the error text stays off the public page
       try { await runPublish(!!cfg.publish_remote); } catch (e) { console.log(`publish failed: ${e.message}`); }
     }
     if (flag("--once")) break;
